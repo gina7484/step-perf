@@ -374,20 +374,28 @@ fn build_from_proto<'a>(
                             })
                         }
                         elemto_elem_func::ElemElemFn::MulConstant(mul_constant) => {
+                            let constant = mul_constant
+                                .constant_float
+                                .or_else(|| mul_constant.constant.map(|value| value as f32))
+                                .expect("MulConstant requires a numeric constant");
                             Arc::new(move |tile, comp_bw, write_back_mu| {
                                 functions::map_fn::mul_constant(
                                     tile,
-                                    mul_constant.constant_float.unwrap() as f32,
+                                    constant,
                                     comp_bw,
                                     write_back_mu,
                                 )
                             })
                         }
                         elemto_elem_func::ElemElemFn::AddConstant(add_constant) => {
+                            let constant = add_constant
+                                .constant_float
+                                .or_else(|| add_constant.constant.map(|value| value as f32))
+                                .expect("AddConstant requires a numeric constant");
                             Arc::new(move |tile, comp_bw, write_back_mu| {
                                 functions::map_fn::add_constant(
                                     tile,
-                                    add_constant.constant_float.unwrap() as f32,
+                                    constant,
                                     comp_bw,
                                     write_back_mu,
                                 )
