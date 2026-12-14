@@ -223,8 +223,8 @@ where
                 }
                 None => {
                     if self.underlying.as_ref().unwrap().len() == 1 {
-                        // Single element buffer
-                        vec![Elem::ValStop(val.clone(), 1)]
+                        // A single element closes every buffered axis.
+                        vec![Elem::ValStop(val.clone(), ndim as StopType)]
                     } else {
                         previous_dim = Some(ind);
                         previous_data = Some(val.clone());
@@ -322,6 +322,21 @@ mod tests {
         let tensor = Buffer::new(arr.into_dyn(), 0);
         let vec = tensor.to_elem_iter().collect::<Vec<_>>();
         assert_eq!(vec, golden);
+    }
+
+    #[test]
+    fn buffer_to_iter_single_element_preserves_rank() {
+        for rank in 1..=4 {
+            let tile = Tile::<u32>::new_blank(vec![2, 2], 2, false);
+            let arr = ArcArray::from_vec(vec![tile.clone()])
+                .into_shape_with_order(IxDyn(&vec![1; rank]))
+                .unwrap();
+            let buffer = Buffer::new(arr, 0);
+            assert_eq!(
+                buffer.to_elem_iter().collect::<Vec<_>>(),
+                vec![Elem::ValStop(tile, rank as crate::primitives::elem::StopType)],
+            );
+        }
     }
 
     #[test]

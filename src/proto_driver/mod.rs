@@ -2978,6 +2978,172 @@ fn build_from_proto<'a>(
                             )
                         );
                     }
+                    (Type::F32(_) | Type::Bf16(_), Type::U64(_)) => {
+                        let in_rcv = channel_map_collection.tile_f32.get_receiver(
+                            repeat_ref.input_id,
+                            repeat_ref.input_stream_idx,
+                            builder,
+                            get_chan_depth(
+                                &sim_config.config_dict,
+                                repeat_ref.input_id,
+                                channel_depth,
+                            ),
+                        );
+                        let ref_rcv = channel_map_collection.tile_u64.get_receiver(
+                            repeat_ref.ref_id,
+                            repeat_ref.ref_stream_idx,
+                            builder,
+                            get_chan_depth(
+                                &sim_config.config_dict,
+                                repeat_ref.ref_id,
+                                channel_depth,
+                            ),
+                        );
+                        let snd = channel_map_collection.tile_f32.get_sender(
+                            operation.id,
+                            None,
+                            builder,
+                            get_chan_depth(&sim_config.config_dict, operation.id, channel_depth),
+                        );
+                        add_child!(
+                            builder,
+                            RepeatRef::<_, _>::new(
+                                in_rcv,
+                                ref_rcv,
+                                snd,
+                                repeat_ref.expanded_rank_cnt,
+                                repeat_ref.rank,
+                                operation.id,
+                            )
+                        );
+                    }
+                    (Type::F32(_) | Type::Bf16(_), Type::Bool(_)) => {
+                        let in_rcv = channel_map_collection.tile_f32.get_receiver(
+                            repeat_ref.input_id,
+                            repeat_ref.input_stream_idx,
+                            builder,
+                            get_chan_depth(
+                                &sim_config.config_dict,
+                                repeat_ref.input_id,
+                                channel_depth,
+                            ),
+                        );
+                        let ref_rcv = channel_map_collection.tile_bool.get_receiver(
+                            repeat_ref.ref_id,
+                            repeat_ref.ref_stream_idx,
+                            builder,
+                            get_chan_depth(
+                                &sim_config.config_dict,
+                                repeat_ref.ref_id,
+                                channel_depth,
+                            ),
+                        );
+                        let snd = channel_map_collection.tile_f32.get_sender(
+                            operation.id,
+                            None,
+                            builder,
+                            get_chan_depth(&sim_config.config_dict, operation.id, channel_depth),
+                        );
+                        add_child!(
+                            builder,
+                            RepeatRef::<_, _>::new(
+                                in_rcv,
+                                ref_rcv,
+                                snd,
+                                repeat_ref.expanded_rank_cnt,
+                                repeat_ref.rank,
+                                operation.id,
+                            )
+                        );
+                    }
+                    (
+                        Type::Buffer(proto_headers::graph_proto::Buffer {
+                            r#type: Some(buffer::Type::F32(_) | buffer::Type::Bf16(_)),
+                        }),
+                        Type::U64(_),
+                    ) => {
+                        let in_rcv = channel_map_collection.buff_tile_f32.get_receiver(
+                            repeat_ref.input_id,
+                            repeat_ref.input_stream_idx,
+                            builder,
+                            get_chan_depth(
+                                &sim_config.config_dict,
+                                repeat_ref.input_id,
+                                channel_depth,
+                            ),
+                        );
+                        let ref_rcv = channel_map_collection.tile_u64.get_receiver(
+                            repeat_ref.ref_id,
+                            repeat_ref.ref_stream_idx,
+                            builder,
+                            get_chan_depth(
+                                &sim_config.config_dict,
+                                repeat_ref.ref_id,
+                                channel_depth,
+                            ),
+                        );
+                        let snd = channel_map_collection.buff_tile_f32.get_sender(
+                            operation.id,
+                            None,
+                            builder,
+                            get_chan_depth(&sim_config.config_dict, operation.id, channel_depth),
+                        );
+                        add_child!(
+                            builder,
+                            RepeatRef::<_, _>::new(
+                                in_rcv,
+                                ref_rcv,
+                                snd,
+                                repeat_ref.expanded_rank_cnt,
+                                repeat_ref.rank,
+                                operation.id,
+                            )
+                        );
+                    }
+                    (
+                        Type::Buffer(proto_headers::graph_proto::Buffer {
+                            r#type: Some(buffer::Type::F32(_) | buffer::Type::Bf16(_)),
+                        }),
+                        Type::Bool(_),
+                    ) => {
+                        let in_rcv = channel_map_collection.buff_tile_f32.get_receiver(
+                            repeat_ref.input_id,
+                            repeat_ref.input_stream_idx,
+                            builder,
+                            get_chan_depth(
+                                &sim_config.config_dict,
+                                repeat_ref.input_id,
+                                channel_depth,
+                            ),
+                        );
+                        let ref_rcv = channel_map_collection.tile_bool.get_receiver(
+                            repeat_ref.ref_id,
+                            repeat_ref.ref_stream_idx,
+                            builder,
+                            get_chan_depth(
+                                &sim_config.config_dict,
+                                repeat_ref.ref_id,
+                                channel_depth,
+                            ),
+                        );
+                        let snd = channel_map_collection.buff_tile_f32.get_sender(
+                            operation.id,
+                            None,
+                            builder,
+                            get_chan_depth(&sim_config.config_dict, operation.id, channel_depth),
+                        );
+                        add_child!(
+                            builder,
+                            RepeatRef::<_, _>::new(
+                                in_rcv,
+                                ref_rcv,
+                                snd,
+                                repeat_ref.expanded_rank_cnt,
+                                repeat_ref.rank,
+                                operation.id,
+                            )
+                        );
+                    }
                     e => panic!("Unsupported data type for RepeatRef operation {:?}", e),
                 }
             }
@@ -3035,7 +3201,7 @@ fn build_from_proto<'a>(
                         );
                     }
                     Type::Buffer(proto_headers::graph_proto::Buffer {
-                        r#type: Some(buffer::Type::F32(_)),
+                        r#type: Some(buffer::Type::F32(_) | buffer::Type::Bf16(_)),
                     }) => {
                         make_broadcast!(
                             channel_map_collection,
