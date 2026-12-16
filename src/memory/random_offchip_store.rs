@@ -13,6 +13,9 @@ use crate::primitives::tile::Tile;
 use crate::ramulator::hbm_context::ParAddrs;
 use crate::utils::events::LoggableEventSimple;
 
+#[cfg(test)]
+mod tests;
+
 #[context_macro]
 pub struct RandomOffChipStore<E: LoggableEventSimple, T: DAMType> {
     // Tiling configurations
@@ -32,7 +35,7 @@ pub struct RandomOffChipStore<E: LoggableEventSimple, T: DAMType> {
     // Channel facing on-chip memory
     pub waddr: ProfiledReceiver<Elem<Tile<u64>>>,
     pub wdata: ProfiledReceiver<Elem<Tile<T>>>,
-    pub wack: Option<ProfiledSender<Elem<bool>>>,
+    pub wack: Option<ProfiledSender<Elem<Tile<u64>>>>,
     pub ack_based_on_waddr: bool, // if true, the ack stream's shape will be based on the waddr,
     // otherwise it is based on the wdata.
     pub id: u32,
@@ -62,7 +65,7 @@ where
         // On-chip memory facing the channels
         waddr: Receiver<Elem<Tile<u64>>>,
         wdata: Receiver<Elem<Tile<T>>>,
-        wack: Option<Sender<Elem<bool>>>,
+        wack: Option<Sender<Elem<Tile<u64>>>>,
         id: u32,
         ack_based_on_waddr: bool,
     ) -> Self {
@@ -271,7 +274,7 @@ where
                                         &self.time,
                                         ChannelElement {
                                             time: self.time.tick(),
-                                            data: Elem::Val(true),
+                                            data: Elem::Val(Tile::new_zero([1, 1], 8, false)),
                                         },
                                     )
                                     .unwrap();
@@ -302,7 +305,10 @@ where
                                         &self.time,
                                         ChannelElement {
                                             time: self.time.tick(),
-                                            data: Elem::ValStop(true, stop_level),
+                                            data: Elem::ValStop(
+                                                Tile::new_zero([1, 1], 8, false),
+                                                stop_level,
+                                            ),
                                         },
                                     )
                                     .unwrap();
@@ -317,9 +323,9 @@ where
                             self.update_underlying(waddr, wdata);
 
                             let out_elem = if self.ack_based_on_waddr {
-                                Elem::Val(true)
+                                Elem::Val(Tile::new_zero([1, 1], 8, false))
                             } else {
-                                Elem::ValStop(true, wdata_stop)
+                                Elem::ValStop(Tile::new_zero([1, 1], 8, false), wdata_stop)
                             };
 
                             if self.wack.is_some() {
@@ -345,9 +351,9 @@ where
                             self.update_underlying(waddr, wdata);
 
                             let out_elem = if self.ack_based_on_waddr {
-                                Elem::ValStop(true, waddr_stop)
+                                Elem::ValStop(Tile::new_zero([1, 1], 8, false), waddr_stop)
                             } else {
-                                Elem::Val(true)
+                                Elem::Val(Tile::new_zero([1, 1], 8, false))
                             };
                             if self.wack.is_some() {
                                 self.wack

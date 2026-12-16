@@ -2192,7 +2192,7 @@ fn build_from_proto<'a>(
                         );
 
                         let wack = match random_off_chip_store.has_done_stream {
-                            true => Some(channel_map_collection.bool.get_sender(
+                            true => Some(channel_map_collection.tile_u64.get_sender(
                                 operation.id,
                                 None,
                                 builder,
