@@ -2165,7 +2165,7 @@ fn build_from_proto<'a>(
                     .clone()
                     .unwrap()
                 {
-                    Type::F32(_) => {
+                    Type::F32(_) | Type::Bf16(_) => {
                         let waddr = channel_map_collection.tile_u64.get_receiver(
                             random_off_chip_store.waddr_id,
                             random_off_chip_store.waddr_stream_idx,
